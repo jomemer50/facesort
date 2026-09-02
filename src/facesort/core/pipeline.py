@@ -73,6 +73,15 @@ class Session:
         self.cluster_names[cluster_id] = name
 
     # --- reference matching (reference mode) -----------------------------
+    def add_person(self, name: str):
+        return self.matcher.add_person(name)
+
+    def remove_person(self, name: str) -> None:
+        self.matcher.remove_person(name)
+
+    def clear_references(self, name: str) -> None:
+        self.matcher.clear_references(name)
+
     def add_reference_image(self, name: str, image_path) -> int:
         faces = self.engine.detect_path(image_path)
         for f in faces:

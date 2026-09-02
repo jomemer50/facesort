@@ -21,6 +21,13 @@ class PersonMatcher:
             self.persons[name] = Person(name=name)
         return self.persons[name]
 
+    def remove_person(self, name: str) -> None:
+        self.persons.pop(name, None)
+
+    def clear_references(self, name: str) -> None:
+        if name in self.persons:
+            self.persons[name].reference_embeddings.clear()
+
     def add_reference(self, name: str, embedding: np.ndarray) -> None:
         self.add_person(name).add_reference(embedding)
 
