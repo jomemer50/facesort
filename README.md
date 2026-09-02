@@ -10,7 +10,7 @@ folder who appears in them. Originals are never moved or deleted (non-destructiv
 - **Face recognition** via [InsightFace](https://github.com/deepinsight/insightface) `buffalo_l` (RetinaFace detector + ArcFace, 512-d embeddings).
 - **Two identification modes** (use either or both):
   - **Auto-cluster**: faces are grouped automatically (FAISS k-NN graph on cosine similarity); you name each cluster.
-  - **Reference matching**: supply a few photos of known people; everything is matched against them.
+  - **Reference matching**: supply a few photos of known people; everything is matched against them. Add references by picking files or by **Take selfie** from your webcam.
 - **Group photos** → copied into each recognized person's folder.
 - **Fast re-scans**: detections are cached in a SQLite database keyed by file mtime. A **Force re-scan** option (in the GUI) drops the cache when you need a clean start.
 - **CPU-first** (runs anywhere); GPU can be enabled later via `onnxruntime-gpu`.
@@ -51,36 +51,21 @@ Build on the OS you target (PyInstaller does not cross-compile).
 ```
 src/facesort/
   core/         face engine, cache, scanner, clustering, matcher, sorter, pipeline
-  integrations/ OneDrive (Azure MSAL OAuth + Graph REST)
-  ui/           PySide6 main window, OneDrive picker/integrations, widgets
+  ui/           PySide6 main window, selfie dialog, cluster review, widgets
   scripts/      demo + smoke CLI helpers
 tests/          pytest suite (unit + full end-to-end with real faces)
 ```
 
-## Cloud: OneDrive
+## Reference selfie
 
-FaceSort can use Microsoft OneDrive as a photo **input** (download your camera
-roll / a folder, sort it locally) and as an **output** (upload the sorted
-person folders back to OneDrive).
+In Reference mode you can add a person and then click **Take selfie** to capture
+a reference photo directly from your webcam — no file picker needed. Center your
+face, click **Capture**, then **Use this photo**. The selfie is saved under
+`~/.facesort/selfies/` and added as a reference for that person. You can still
+use **Add reference images** to pick existing files, or combine both.
 
-To enable it you need a free Azure AD "app registration" (the same app works for
-personal Microsoft accounts — Outlook/Hotmail — and work/school accounts):
-
-1. Go to https://portal.azure.com → **App registrations** → **New registration**.
-   - Supported account types: *Accounts in any organizational directory and
-     personal Microsoft accounts*.
-2. **Authentication** → **Add a platform** → **Mobile and desktop applications**
-   → Redirect URI `http://localhost`.
-3. **API permissions** → **Microsoft Graph** → **Delegated**: add
-   `Files.ReadWrite` and `User.Read`.
-4. Copy the *Application (client) ID* into `onedrive_client.json` (see
-   `onedrive_client.json.example`), or set the `FACESORT_ONEDRIVE_CLIENT_ID`
-   environment variable.
-
-In the app, the **Cloud** panel lets you connect (browser sign-in, popup-free
-loopback), pick a OneDrive input folder (staged to `~/.facesort/cache/onedrive/`),
-and pick a OneDrive output folder; after Sort, click **Upload to OneDrive**.
-Tokens are cached in `~/.facesort/onedrive_token.json`.
+Tip: If no face is detected, try better lighting and make sure your face is
+centered and fully visible.
 
 ## License / model terms
 The application code is MIT. The `buffalo_l` InsightFace model is released for
