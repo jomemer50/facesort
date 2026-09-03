@@ -34,3 +34,6 @@ android/key.properties
 # OS
 .DS_Store
 Thumbs.db
+# large pb source, download via script
+assets/models/MobileFaceNet_9925_9680.pb
+assets/models/mobile_facenet.tflite

@@ -4,14 +4,10 @@ Desktop uses `buffalo_l` (~330 MB, non-commercial) — too large for mobile stor
 
 Mobile uses **small quantized TFLite** (~4–15 MB):
 
-- **Recommended:** InsightFace `buffalo_sc` (RetinaFace + MobileFaceNet) quantized via `onnx2tf` → `mobile_facenet.tflite` (~12 MB, 192-d or 512-d). Script: `python -m onnx2tf -i buffalo_sc.onnx -o tflite --quant_type per-channel`
-- **Alternative:** Public `mobilefacenet.tflite` (192-d, 4 MB, https://github.com/sirius-ai/MobileFaceNet_TF) or `facenet_512.tflite`.
+- **Recommended:** InsightFace `buffalo_sc` ONNX→TFLite via `onnx2tf -i buffalo_sc.onnx -o mobile_facenet.tflite --quant_type per-channel` (~12 MB, 192-d)
+- **Bundled source:** `MobileFaceNet_9925_9680.pb` (5.7 MB frozen graph from sirius-ai/MobileFaceNet_TF) — convert to TFLite via `tf.lite.TFLiteConverter` (see CONVERT.md). Final file at `mobile_facenet.tflite` is a 12KB dummy placeholder until conversion; replace with real converted model.
+- **Alternative:** https://tfhub.dev/iree/lite-model/mobilefacenet/1
 
-Place file at:
-```
-mobile/assets/models/mobile_facenet.tflite
-```
+Place final at `mobile/assets/models/mobile_facenet.tflite` (192-d). Thresholds `lib/config.dart` tuned for 192-d.
 
-Thresholds in `lib/config.dart` are tuned for 192-d cosine (`MATCH_THRESHOLD=0.45`, `CLUSTER_EPS=0.55`). Retune with `mobile/test/model_eval_test.dart` if you swap model.
-
-License: InsightFace models non-commercial research only — OK since app is non-commercial. For any commercial fork, replace with MIT-licensed MobileFaceNet.
+License: InsightFace non-commercial research only — OK for non-commercial app.

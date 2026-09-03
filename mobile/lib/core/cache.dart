@@ -4,11 +4,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:typed_data';
-import 'package:drift/drift.dart' hide Face;
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-import 'models.dart';
+import 'models.dart' as m;
 
 part 'cache.g.dart';
 
@@ -52,9 +52,9 @@ class FaceCache extends _$FaceCache {
     return (row.mtime - mtime).abs() < 1e-6;
   }
 
-  Future<void> upsert(String assetId, double mtime, List<Face> faces) async {
+  Future<void> upsert(String assetId, double mtime, List<m.Face> faceList) async {
     await batch((b) {
-      b.deleteWhere(facesTable, (t) => t.assetId.equals(assetId));
+      b.deleteWhere(this.faces, (t) => t.assetId.equals(assetId));
       b.insert(
         images,
         ImagesCompanion(
@@ -64,9 +64,9 @@ class FaceCache extends _$FaceCache {
         ),
         mode: InsertMode.insertOrReplace,
       );
-      for (final f in faces) {
+      for (final f in faceList) {
         b.insert(
-          facesTable,
+          this.faces,
           FacesCompanion(
             assetId: Value(assetId),
             bbox: Value(jsonEncode(f.bbox)),
@@ -79,12 +79,12 @@ class FaceCache extends _$FaceCache {
     });
   }
 
-  Future<List<Face>> getFaces(String assetId) async {
-    final rows = await (select(facesTable)
+  Future<List<m.Face>> getFaces(String assetId) async {
+    final rows = await (select(this.faces)
           ..where((t) => t.assetId.equals(assetId)))
         .get();
     return rows
-        .map((r) => Face(
+        .map((r) => m.Face(
               bbox: (jsonDecode(r.bbox) as List).cast<double>(),
               detScore: r.detScore,
               embedding: r.embedding.buffer.asFloat32List(),
@@ -98,10 +98,10 @@ class FaceCache extends _$FaceCache {
         .toList();
   }
 
-  Future<List<Face>> iterAllFaces() async {
-    final rows = await select(facesTable).get();
+  Future<List<m.Face>> iterAllFaces() async {
+    final rows = await select(this.faces).get();
     return rows
-        .map((r) => Face(
+        .map((r) => m.Face(
               bbox: (jsonDecode(r.bbox) as List).cast<double>(),
               detScore: r.detScore,
               embedding: r.embedding.buffer.asFloat32List(),

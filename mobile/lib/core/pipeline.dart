@@ -1,7 +1,7 @@
 // Port of src/facesort/core/pipeline.py Session
 import 'dart:typed_data';
 import '../config.dart';
-import 'cache.dart';
+import 'cache.dart' hide Face;
 import 'clustering.dart';
 import 'face_engine.dart';
 import 'matcher.dart';

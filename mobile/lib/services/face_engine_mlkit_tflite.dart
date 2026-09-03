@@ -3,12 +3,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Size;
-import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart' hide Face;
 import 'package:tflite_flutter/tflite_flutter.dart';
 import 'package:image/image.dart' as img;
 import '../config.dart';
 import '../core/face_engine.dart';
-import '../core/models.dart';
+import '../core/models.dart' as m;
 
 class MlKitTfliteEngine implements FaceEngine {
   final FaceDetector _detector;
@@ -27,23 +27,23 @@ class MlKitTfliteEngine implements FaceEngine {
   }
 
   @override
-  Future<List<Face>> detectBytes(Uint8List jpegBytes, String imageId) async {
+  Future<List<m.Face>> detectBytes(Uint8List jpegBytes, String imageId) async {
     // Write to temp file for MLKit file path API (more reliable than fromBytes)
     final tmp = File('${Directory.systemTemp.path}/facesort_$imageId.jpg');
     await tmp.writeAsBytes(jpegBytes);
-    return detectFile(tmp.path, imageId: imageId);
+    return detectFile(tmp.path);
   }
 
   @override
-  Future<List<Face>> detectFile(String imagePath, {String? imageId}) async {
-    final id = imageId ?? imagePath;
+  Future<List<m.Face>> detectFile(String imagePath) async {
+    final id = imagePath;
     final inputImage = InputImage.fromFilePath(imagePath);
     final faces = await _detector.processImage(inputImage);
     final fileBytes = await File(imagePath).readAsBytes();
     final decoded = img.decodeImage(fileBytes);
     if (decoded == null) return [];
 
-    final out = <Face>[];
+    final out = <m.Face>[];
     for (final f in faces) {
       final box = f.boundingBox;
       if (box.width <= 0 || box.height <= 0) continue;
@@ -59,7 +59,7 @@ class MlKitTfliteEngine implements FaceEngine {
           img.copyResize(cropped, width: AppConfig.modelInputSize, height: AppConfig.modelInputSize);
       final embedding = _embed(resized);
       // MLKit doesn't give detScore; use 1.0 if landmarks present
-      out.add(Face(
+      out.add(m.Face(
         bbox: [box.left.toDouble(), box.top.toDouble(), box.right.toDouble(), box.bottom.toDouble()],
         detScore: 1.0,
         embedding: embedding,

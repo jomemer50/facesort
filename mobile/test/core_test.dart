@@ -28,7 +28,7 @@ void main(){
     m.addReference('Alice', v([0.99,0.1]));
     final (name, _) = m.match(v([1,0]));
     expect(name, 'Alice');
-    final (none, _)2 = m.match(v([0,1]));
+    final (none, _) = m.match(v([0,1]));
     expect(none, isNull);
   });
   test('group by label',(){

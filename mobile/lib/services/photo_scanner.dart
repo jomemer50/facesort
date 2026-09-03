@@ -1,7 +1,7 @@
 // Wraps photo_manager to mirror src/facesort/core/scanner.py Scanner
 import 'dart:typed_data';
 import 'package:photo_manager/photo_manager.dart';
-import '../core/cache.dart';
+import '../core/cache.dart' hide Face;
 import '../core/face_engine.dart';
 import '../core/models.dart';
 
