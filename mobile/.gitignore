@@ -1,0 +1,36 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+*.lock
+*.log
+
+# Drift
+lib/core/cache.g.dart
+
+# iOS
+ios/Flutter/.last_build_id
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Generated.xcconfig
+ios/Flutter/app.flx
+ios/Flutter/app.zip
+ios/ServiceDefinitions.json
+
+# Android
+android/app/debug
+android/app/profile
+android/app/release
+android/local.properties
+android/key.properties
+
+# Models (large) - keep placeholder, ignore actual tflite until downloaded
+# assets/models/*.tflite
+
+# OS
+.DS_Store
+Thumbs.db

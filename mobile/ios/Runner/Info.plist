@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>FaceSort</string>
+  <key>CFBundleDisplayName</key><string>FaceSort</string>
+  <key>NSPhotoLibraryUsageDescription</key><string>Sort your photos into per-person albums by face.</string>
+  <key>NSPhotoLibraryAddUsageDescription</key><string>Create FaceSort albums for sorted photos.</string>
+  <key>NSCameraUsageDescription</key><string>Take a selfie as a reference for face matching.</string>
+  <key>UILaunchStoryboardName</key><string>LaunchScreen</string>
+  <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
+  <key>MinimumOSVersion</key><string>17.0</string>
+</dict>
+</plist>

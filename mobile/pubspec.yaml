@@ -1,0 +1,39 @@
+name: facesort_mobile
+description: FaceSort mobile — sort photos into per-person albums on-device (iOS 17+, Android 14+). Flutter port of desktop pipeline.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.5.1
+  go_router: ^14.2.0
+  photo_manager: ^3.0.0-dev.2
+  google_mlkit_face_detection: ^0.12.0
+  tflite_flutter: ^0.10.4
+  drift: ^2.19.0
+  sqlite3_flutter_libs: ^0.5.0
+  path_provider: ^2.1.2
+  path: ^1.9.0
+  camera: ^0.10.5+9
+  permission_handler: ^11.3.0
+  image: ^4.2.0
+  crypto: ^3.0.3
+  collection: ^1.18.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  drift_dev: ^2.19.0
+  build_runner: ^2.4.9
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/
