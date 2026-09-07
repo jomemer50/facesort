@@ -161,6 +161,9 @@ class MainWindow(QMainWindow):
         if "cluster" in modes:
             # Auto-name included-but-unnamed clusters ("Person 1", …) so Sort
             # always produces output; the user can rename folders afterwards.
+            # Note: Unclustered (-1) is now unchecked by default in ClusterReview
+            # for precision — it will only be named if user explicitly checks it,
+            # otherwise unmatched faces go to Unknown instead of random Unclustered.
             n = 1
             for cid, edit, include in self.cluster_review.cards:
                 if include.isChecked():

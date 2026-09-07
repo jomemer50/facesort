@@ -50,7 +50,11 @@ class ClusterReview(QScrollArea):
 
             row = QHBoxLayout()
             include = QCheckBox("include")
-            include.setChecked(True)
+            # Precision: Unclustered (noise, -1) is unchecked by default to avoid
+            # random clear faces landing in Unclustered/ when threshold is strict
+            include.setChecked(cid != -1)
+            if cid == -1:
+                include.setToolTip("Leave unchecked to send unmatched faces to Unknown (recommended for precision)")
             row.addWidget(include)
             name_edit = QLineEdit()
             if cid == -1:

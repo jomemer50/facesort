@@ -82,8 +82,13 @@ def _cluster_with_faiss(
         index = _FAISS.IndexFlatIP(dim)
     index.add(Y)
 
-    k = min(n, max(min_samples, _DEFAULT_KNN_K))
+    # Adaptive k for precision: small libraries should use smaller neighborhood to avoid over-connection
+    _k_base = 8 if n < 50 else _DEFAULT_KNN_K
+    k = min(n, max(min_samples, _k_base))
     sims, idxs = index.search(Y, k)
+
+    # Build neighbor sets for mutual check (O(n*k) but k<=16)
+    neighbor_sets = [set(int(x) for x in row if x != -1) for row in idxs]
 
     parent = list(range(n))
 
@@ -98,12 +103,17 @@ def _cluster_with_faiss(
         if ra != rb:
             parent[rb] = ra
 
+    use_mutual = n <= _APPROX_THRESHOLD  # mutual is too strict for approximate HNSW (recall loss 422/500)
     for i in range(n):
         for j in range(k):
             jj = int(idxs[i][j])
-            if jj == i:
+            if jj == i or jj == -1:
                 continue
             if float(sims[i][j]) >= thr:
+                # Mutual k-NN for precision: prevents single-bridge chaining (e.g., same clothes)
+                # Disabled for HNSW approx path to avoid fragmentation from approximate misses
+                if use_mutual and i not in neighbor_sets[jj]:
+                    continue
                 union(i, jj)
 
     roots = [find(i) for i in range(n)]

@@ -113,21 +113,46 @@ class Session:
                     if int(lab) == cid
                 ]
                 if embs:
-                    centroids[name] = mean_embedding(embs)
+                    cen = mean_embedding(embs)
+                    n = np.linalg.norm(cen)
+                    if n > 0:
+                        cen = cen / n
+                    # Precision: trim outliers that are <0.45 to initial centroid
+                    # (removes same-clothes intruder from contaminated cluster)
+                    if len(embs) >= 4:
+                        sims = [cosine_similarity(e, cen) for e in embs]
+                        filtered = [e for e, s in zip(embs, sims) if s >= 0.45]
+                        if 2 <= len(filtered) < len(embs):
+                            cen2 = mean_embedding(filtered)
+                            n2 = np.linalg.norm(cen2)
+                            if n2 > 0:
+                                cen = cen2 / n2
+                    centroids[name] = cen
 
             unclustered_name = self.cluster_names.get(-1)
             for f in self.faces:
                 best_name, best_score = None, -1.0
+                second_best = -1.0
                 for name, cen in centroids.items():
                     if name == unclustered_name:
                         continue
                     score = cosine_similarity(f.embedding, cen)
                     if score > best_score:
+                        second_best = best_score
                         best_score, best_name = score, name
-                if best_name is not None and best_score >= MATCH_THRESHOLD:
+                    elif score > second_best:
+                        second_best = score
+                # Precision: require clear margin over second-best to avoid same-clothes ambiguity
+                margin = best_score - second_best
+                if (
+                    best_name is not None
+                    and best_score >= MATCH_THRESHOLD
+                    and margin >= 0.07
+                ):
                     mapping.setdefault(f.image_path, set()).add(best_name)
-                elif unclustered_name is not None:
-                    # Faces that don't match any named person land in Unclustered.
+                elif unclustered_name is not None and best_score < 0.35:
+                    # Only truly dissimilar faces go to Unclustered; ambiguous stays Unknown
+                    # (prevents clear faces from randomly landing in Unclustered)
                     mapping.setdefault(f.image_path, set()).add(unclustered_name)
 
         if "reference" in modes:
