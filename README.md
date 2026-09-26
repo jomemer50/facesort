@@ -3,8 +3,6 @@
 I got annoyed at myself for taking too many photos at events to sort, so I made Facesort. Sort your photo library into per-person folders by **face identity** locally and private. Group photos are copied into **every** person's
 folder who appears in them. Originals are never moved or deleted (non-destructive).
 
-![modes: auto-cluster, reference matching, or both]
-
 ## Features
 - **Native desktop GUI** (Python + PySide6) with native file dialogs — direct access to your file system.
 - **Face recognition** via [InsightFace](https://github.com/deepinsight/insightface) `buffalo_l` (RetinaFace detector + ArcFace, 512-d embeddings).
@@ -15,7 +13,12 @@ folder who appears in them. Originals are never moved or deleted (non-destructiv
 - **Fast re-scans**: detections are cached in a SQLite database keyed by file mtime. A **Force re-scan** option (in the GUI) drops the cache when you need a clean start.
 - **CPU-first** (runs anywhere); GPU can be enabled later via `onnxruntime-gpu`.
 
-## Install (from source)
+## Install
+Clone this repository onto your device by entering the following command onto your terminal:
+```bash
+git clone "https://github.com/jomemer50/facesort.git"
+```
+Then, enter the following commands in order:
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
