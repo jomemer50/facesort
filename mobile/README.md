@@ -7,19 +7,27 @@ On-device photo sorting for **iOS 17+** and **Android 14+**. Port of desktop Fac
 ## Requirements
 - Flutter >=3.22, Dart >=3.4 (`flutter --version`)
 - Xcode 15+ (iOS 17), Android SDK 34 (Android 14), `flutter doctor`
-- No Python needed on device; small model bundled under `assets/models/`
+- No Python needed on device; small model is gitignored — supply it under `assets/models/` (see Setup)
 
 ## Setup
+The native platform folders are incomplete in git (only manifests/plist are tracked);
+generate the missing Android/iOS project files once before the first build:
+
 ```bash
 cd mobile
+flutter create --platforms=android,ios --project-name facesort_mobile --org com.facesort .
 flutter pub get
-# Download small model (4–15 MB) if not bundled:
-# place at assets/models/mobile_facenet.tflite
-# e.g. buffalo_sc quantized or MobileFaceNet 192d
-dart run build_runner build --delete-conflicting-outputs  # for drift
+dart run build_runner build --delete-conflicting-outputs  # drift: lib/core/cache.g.dart
+# Supply the small model (4–15 MB, 192-d). It is gitignored:
+python scripts/fetch_model.py path/to/mobile_facenet.tflite   # or a direct URL
 flutter run                # choose iOS/Android device
 flutter test               # core unit tests (no device needed)
 ```
+
+`flutter create` only adds missing files, so the custom Android permissions and
+iOS usage descriptions already in the repo are preserved. The model is only
+needed at runtime (`Interpreter.fromAsset`); `flutter analyze` and `flutter test`
+work without it. See `assets/models/CONVERT.md` for conversion options.
 
 ## Model
 `assets/models/README.md` explains source. Primary: InsightFace `buffalo_sc` ONNX→TFLite via `onnx2tf` or public `mobilefacenet.tflite` (192-d). Thresholds `lib/config.dart` (`MATCH_THRESHOLD`, `CLUSTER_EPS`) tuned for this model (not desktop `buffalo_l` 512-d). See `docs/model_eval.md` for ROC.

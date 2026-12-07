@@ -31,6 +31,7 @@ if (ASSETS / "favicon.png").exists():
 ARGS = [
     str(ROOT / "run.py"),
     "--name", "FaceSort",
+    "--specpath", str(ROOT / "build"),
     "--onefile",
     "--windowed",
     "--clean",

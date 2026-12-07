@@ -1,20 +1,23 @@
-// Album export — creates FaceSort/<Person> albums via photo_manager
-// Non-destructive: copies (via createAsset) into each album, deduplicates filenames.
+// Album export — creates FaceSort/<Person> albums via photo_manager.
+// Non-destructive: saves a copy into each person's album, with deduped filenames.
 import 'dart:io';
 import 'package:photo_manager/photo_manager.dart';
 import '../config.dart';
 
 class AlbumExport {
-  /// Create or get album by name under FaceSort prefix.
-  static Future<AssetPathEntity> _getOrCreateAlbum(String person) async {
+  /// Return the existing album, or create it (iOS) / let MediaStore create it
+  /// via `relativePath` (Android).
+  static Future<AssetPathEntity?> _getOrCreateAlbum(String person) async {
     final name = '${AppConfig.outputAlbumPrefix}/$person';
-    final list = await PhotoManager.getAssetPathList(onlyAll: false);
-    for (final a in list) {
+    final albums = await PhotoManager.getAssetPathList(onlyAll: false);
+    for (final a in albums) {
       if (a.name == name) return a;
     }
-    // photo_manager creates album implicitly on first createAsset; fallback to All
-    // We attempt to create via API if available, else use All and rely on OS.
-    return list.first;
+    if (Platform.isIOS) {
+      return PhotoManager.editor.darwin.createAlbum(name);
+    }
+    // Android: saveImageWithPath(relativePath:) creates the folder implicitly.
+    return null;
   }
 
   static Future<Map<String, int>> export(
@@ -22,23 +25,38 @@ class AlbumExport {
     String? unknownFolder = AppConfig.unknownLabel,
   }) async {
     final counts = <String, int>{};
-    // Load all assets map by id for lookup
-    final all = await PhotoManager.getAssetPathList(onlyAll: true);
-    if (all.isEmpty) return counts;
-    final repo = all.first;
 
     for (final entry in imageToPersons.entries) {
-      var persons = entry.value;
-      if (persons.isEmpty && unknownFolder != null) persons = {unknownFolder};
       final asset = await AssetEntity.fromId(entry.key);
       if (asset == null) continue;
       final file = await asset.originFile;
       if (file == null) continue;
+
+      var persons = entry.value;
+      if (persons.isEmpty && unknownFolder != null) persons = {unknownFolder};
+
       for (final person in persons) {
-        // Copy file into album: create new asset from file
-        final newFile = await _copyWithDedup(file, person);
-        await PhotoManager.editor.saveImageWithPath(newFile.path, title: newFile.uri.pathSegments.last);
-        counts[person] = (counts[person] ?? 0) + 1;
+        final album = await _getOrCreateAlbum(person);
+        final copy = await _copyWithDedup(file, person);
+        final relativePath = Platform.isAndroid
+            ? 'Pictures/${AppConfig.outputAlbumPrefix}/$person'
+            : null;
+        try {
+          final saved = await PhotoManager.editor.saveImageWithPath(
+            copy.path,
+            title: copy.uri.pathSegments.last,
+            relativePath: relativePath,
+          );
+          if (album != null) {
+            await PhotoManager.editor.copyAssetToPath(
+              asset: saved,
+              pathEntity: album,
+            );
+          }
+          counts[person] = (counts[person] ?? 0) + 1;
+        } catch (_) {
+          // A single failed copy must not abort sorting the rest of the library.
+        }
       }
     }
     return counts;
@@ -47,12 +65,12 @@ class AlbumExport {
   static Future<File> _copyWithDedup(File src, String person) async {
     final dir = Directory('${Directory.systemTemp.path}/facesort_export/$person');
     await dir.create(recursive: true);
-    var dest = File('${dir.path}/${src.uri.pathSegments.last}');
+    final name = src.uri.pathSegments.last;
+    var dest = File('${dir.path}/$name');
     if (!dest.existsSync()) {
       await src.copy(dest.path);
       return dest;
     }
-    final name = src.uri.pathSegments.last;
     final dot = name.lastIndexOf('.');
     final stem = dot == -1 ? name : name.substring(0, dot);
     final ext = dot == -1 ? '' : name.substring(dot);

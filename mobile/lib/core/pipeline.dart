@@ -52,17 +52,8 @@ class Session {
     final mapping = <String, Set<String>>{};
 
     if (modes.contains('cluster') && clusterNames.isNotEmpty) {
-      // centroids from named clusters
-      final centroids = <String, Float32List>{};
-      for (final e in clusterNames.entries) {
-        final embs = [
-          for (var i = 0; i < faces.length; i++)
-            if (labels[i] == e.key) faces[i].embedding
-        ];
-        if (embs.isNotEmpty) centroids[e.key.toString()] = meanEmbedding(embs);
-        // Note: clusterId -1 noise handled via unclusteredName below
-      }
-      // Re-key by name string: clusterNames values are names
+      // Centroids keyed by the name the user gave each cluster. Cluster -1
+      // (unclustered) is handled separately below via unclusteredName.
       final nameCentroids = <String, Float32List>{};
       for (final cid in clusterNames.keys) {
         final name = clusterNames[cid]!;

@@ -81,4 +81,10 @@ Clustering uses a FAISS index over L2-normalized embeddings. Small libraries use
 an exact flat index; very large libraries (> `_APPROX_THRESHOLD` faces) switch to
 an approximate HNSW index so the k-NN search stays sub-quadratic. If `faiss-cpu`
 is not installed, clustering falls back to sklearn DBSCAN.
-~
+
+## CI
+`.github/workflows/ci.yml` runs the desktop pytest suite and validates the
+Flutter port (`flutter analyze`, `flutter test`, Android + iOS builds) on pushes
+and PRs that touch the relevant paths. The mobile CI jobs generate the missing
+native platform files with `flutter create` before building — see
+`mobile/README.md`.
